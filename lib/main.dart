@@ -4,22 +4,23 @@ import 'package:play_around/presentation/home/pages/home.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final savedThemeMode = await AdaptiveTheme.getThemeMode();
-  runApp(MyApp(savedThemeMode: savedThemeMode));
+  final persistedThemeSetting = await AdaptiveTheme.getThemeMode();
+  runApp(MyApp(initialTheme: persistedThemeSetting));
   runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
-  final AdaptiveThemeMode? savedThemeMode;
+  final AdaptiveThemeMode? initialTheme;
 
-  const MyApp({this.savedThemeMode, super.key});
+  const MyApp({this.initialTheme, super.key});
 
   @override
   Widget build(BuildContext context) {
     return AdaptiveTheme(
       light: ThemeData.light(useMaterial3: true),
       dark: ThemeData.dark(useMaterial3: true),
-      initial: savedThemeMode ?? AdaptiveThemeMode.system,
+      debugShowFloatingThemeButton: true,
+      initial: initialTheme ?? AdaptiveThemeMode.system,
       builder: (theme, darkTheme) => MaterialApp(
         title: 'Flutter Demo',
         theme: theme,
