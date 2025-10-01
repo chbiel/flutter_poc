@@ -3,14 +3,18 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
+import 'counters.dart';
+
 part 'database.g.dart';
 
+@DataClassName("Counter")
 class Counters extends Table {
   TextColumn get id => text().clientDefault(() => const Uuid().v1())();
+
   IntColumn get value => integer().withDefault(const Constant(0))();
 }
 
-@DriftDatabase(tables: [Counters])
+@DriftDatabase(tables: [Counters], daos: [CountersDao])
 class AppDatabase extends _$AppDatabase {
   // After generating code, this class needs to define a `schemaVersion` getter
   // and a constructor telling drift where the database should be stored.

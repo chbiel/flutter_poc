@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:play_around/persistence/database.dart';
+import 'package:play_around/presentation/home/bloc/counter_bloc.dart';
 
+import '../../../persistence/counters.dart';
 import '../widgets/counter.dart';
 
 class MyHomePage extends StatelessWidget {
-  const MyHomePage({super.key, required this.title});
+  const MyHomePage({super.key, required this.title, required this.database});
 
   // This widget is the home page of your application. It is stateful, meaning
   // that it has a State object (defined below) that contains fields that affect
@@ -15,6 +19,7 @@ class MyHomePage extends StatelessWidget {
   // always marked "final".
 
   final String title;
+  final AppDatabase database;
 
   @override
   Widget build(BuildContext context) {
@@ -34,27 +39,77 @@ class MyHomePage extends StatelessWidget {
         // the App.build method, and use it to set our appbar title.
         title: Text(title),
       ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[Counter()],
+      body: BlocProvider(
+        create: (context) => CounterBloc(CountersDao(database)),
+        child: BlocBuilder<CounterBloc, CounterState>(
+          builder: (context, state) {
+            switch (state) {
+              case CounterInitial():
+                context.read<CounterBloc>().add(LoadCounters());
+                break;
+              case CounterLoadInProgress():
+                return const Center(child: CircularProgressIndicator());
+              case CounterOperationFailure():
+                return Center(child: Text('Failed to load counter: ${state.message}'));
+              case CounterLoadSuccess():
+                return Center(
+                  // Center is a layout widget. It takes a single child and positions it
+                  // in the middle of the parent.
+                  child: Column(
+                    // Column is also a layout widget. It takes a list of children and
+                    // arranges them vertically. By default, it sizes itself to fit its
+                    // children horizontally, and tries to be as tall as its parent.
+                    //
+                    // Column has various properties to control how it sizes itself and
+                    // how it positions its children. Here we use mainAxisAlignment to
+                    // center the children vertically; the main axis here is the vertical
+                    // axis because Columns are vertical (the cross axis would be
+                    // horizontal).
+                    //
+                    // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
+                    // action in the IDE, or press "p" in the console), to see the
+                    // wireframe for each widget.
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[CounterWidget(dao: CountersDao(database), counter: state.items[0])],
+                  ),
+                );
+            }
+
+            // if (state is CounterInitial) {
+            //   context.read<CounterBloc>().add(LoadCounters());
+            // } else if (state is CounterLoadInProgress) {
+            //   return const Center(child: CircularProgressIndicator());
+            // } else if (state is CounterOperationFailure) {
+            //   return Center(child: Text('Failed to load counter: ${state.message}'));
+            // } else if (state is CounterLoadSuccess) {
+            //   return Center(
+            //     // Center is a layout widget. It takes a single child and positions it
+            //     // in the middle of the parent.
+            //     child: Column(
+            //       // Column is also a layout widget. It takes a list of children and
+            //       // arranges them vertically. By default, it sizes itself to fit its
+            //       // children horizontally, and tries to be as tall as its parent.
+            //       //
+            //       // Column has various properties to control how it sizes itself and
+            //       // how it positions its children. Here we use mainAxisAlignment to
+            //       // center the children vertically; the main axis here is the vertical
+            //       // axis because Columns are vertical (the cross axis would be
+            //       // horizontal).
+            //       //
+            //       // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
+            //       // action in the IDE, or press "p" in the console), to see the
+            //       // wireframe for each widget.
+            //       mainAxisAlignment: MainAxisAlignment.center,
+            //       children: <Widget>[CounterWidget(dao: CountersDao(database), id: state.items[0].id)],
+            //     ),
+            //   );
+            // }
+
+            return Container();
+          },
         ),
       ),
+
       // floatingActionButton: FloatingActionButton(
       //   onPressed: () => context.read<CounterCubit>().increment(),//_incrementCounter,
       //   tooltip: 'Increment',

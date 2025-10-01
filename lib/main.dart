@@ -1,18 +1,23 @@
 import 'package:adaptive_theme/adaptive_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:play_around/persistence/database.dart';
 import 'package:play_around/presentation/home/pages/home.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
   final persistedThemeSetting = await AdaptiveTheme.getThemeMode();
-  runApp(MyApp(initialTheme: persistedThemeSetting));
-  runApp(const MyApp());
+  final database = AppDatabase();
+
+  runApp(MyApp(initialTheme: persistedThemeSetting, database: database));
+  // runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
   final AdaptiveThemeMode? initialTheme;
+  final AppDatabase database;
 
-  const MyApp({this.initialTheme, super.key});
+  const MyApp({this.initialTheme, required this.database, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -43,9 +48,8 @@ class MyApp extends StatelessWidget {
         //   // tested with just a hot reload.
         //   colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         // ),
-        home: const MyHomePage(title: 'Flutter Demo Home Page'),
+        home: MyHomePage(title: 'Flutter Demo Home Page', database: database),
       ),
     );
   }
 }
-
