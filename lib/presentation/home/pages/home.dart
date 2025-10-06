@@ -4,10 +4,11 @@ import 'package:play_around/persistence/database.dart';
 import 'package:play_around/presentation/home/bloc/counter_bloc.dart';
 
 import '../../../persistence/counters.dart';
+import '../../../service_locator.dart';
 import '../widgets/counter.dart';
 
 class MyHomePage extends StatelessWidget {
-  const MyHomePage({super.key, required this.title, required this.database});
+  const MyHomePage({super.key, required this.title});
 
   // This widget is the home page of your application. It is stateful, meaning
   // that it has a State object (defined below) that contains fields that affect
@@ -19,7 +20,6 @@ class MyHomePage extends StatelessWidget {
   // always marked "final".
 
   final String title;
-  final AppDatabase database;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +40,7 @@ class MyHomePage extends StatelessWidget {
         title: Text(title),
       ),
       body: BlocProvider(
-        create: (context) => CounterBloc(CountersDao(database)),
+        create: (context) => CounterBloc(CountersDao(sl.get<AppDatabase>())),
         child: BlocBuilder<CounterBloc, CounterState>(
           builder: (context, state) {
             switch (state) {
@@ -70,7 +70,7 @@ class MyHomePage extends StatelessWidget {
                     // action in the IDE, or press "p" in the console), to see the
                     // wireframe for each widget.
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[CounterWidget(dao: CountersDao(database), counter: state.items[0])],
+                    children: <Widget>[CounterWidget(dao: CountersDao(sl.get<AppDatabase>()), counter: state.items[0])],
                   ),
                 );
             }

@@ -10,6 +10,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:play_around/main.dart';
+import 'package:play_around/my_app.dart';
 import 'package:play_around/persistence/database.dart';
 
 void main() {
